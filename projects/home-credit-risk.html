@@ -66,7 +66,8 @@ footer{color:var(--mut);font-size:12px;margin-top:16px}
 </div>
 </div>
 
-<div class="ins">
+<div class="card" id="ls" style="margin-top:14px;border-left:3px solid var(--blue)"></div>
+ <div class="ins">
 <div class="card"><div class="n">1 · AGE</div>Under-30s default at about 11.5%, more than double the over-60s.</div>
 <div class="card"><div class="n">2 · GENDER &amp; JOB</div>Males default at 10.17% vs 7.01% for females (about 1.5x), and higher in every age band. Low-skill labourers lead at 17.2%.</div>
 <div class="card"><div class="n">3 · THE SURPRISE</div>Credit-to-income groups sit within 1.2 points of each other, and "High Risk" defaults least (7.25%).</div>
@@ -86,6 +87,10 @@ const D={
  income:{t:'Default rate by income group',l:['Low Income','Middle Income','High Income'],v:[8.2,8.5,6.9],x:'rounded, from the Power BI chart'}
 };
 const OCC=[['Low-skill Laborers',17.2],['Drivers',11.3],['Waiters/barmen staff',11.3],['Security staff',10.7],['Laborers',10.6],['Cooking staff',10.5],['Cleaning staff',9.6],['Sales staff',9.6],['Realty agents',7.9],['Secretaries',7.1],['Medicine staff',6.7],['IT staff',6.6]];
+ const OG={
+M:[['Laborers',31898,3764],['Unknown',23077,2075],['Drivers',17608,2023],['Managers',9667,687],['Core staff',5751,437],['Security staff',4663,521],['High skill tech staff',3998,233],['Sales staff',3810,361],['Low-skill Laborers',1764,310],['Cooking staff',557,66],['IT staff',357,24],['Cleaning staff',337,37],['Accountants',281,17],['Medicine staff',238,24],['Waiters/barmen staff',164,16],['Private service staff',114,8],['Realty agents',62,11],['Secretaries',58,8],['HR staff',39,3]],
+F:[['Unknown',72684,4175],['Sales staff',28086,2708],['Laborers',22994,2050],['Core staff',21615,1295],['Managers',11519,637],['Accountants',9450,455],['Medicine staff',8244,544],['High skill tech staff',7307,464],['Cooking staff',5351,555],['Cleaning staff',4285,408],['Private service staff',2526,165],['Security staff',2022,197],['Secretaries',1239,84],['Waiters/barmen staff',1177,136],['Drivers',917,78],['Realty agents',683,48],['HR staff',523,33],['Low-skill Laborers',319,49],['IT staff',157,10]]
+};
 const col=v=>v>AVG?'#ef4444':'#5b7aa8';
 const Tx='#8b9ab5',Gr='#22304a';
 Chart.defaults.color=Tx;
