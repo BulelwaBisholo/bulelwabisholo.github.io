@@ -100,14 +100,25 @@ const opts=h=>({indexAxis:h?'y':'x',maintainAspectRatio:false,animation:{duratio
  scales:{x:{grid:{color:h?Gr:'transparent'},min:0,...(h?{max:20,ticks:{callback:v=>v+'%'}}:{})},y:{grid:{color:h?'transparent':Gr},min:0,...(h?{}:{max:14,ticks:{callback:v=>v+'%'}})}},
  plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>` ${i.parsed[h?'x':'y']}% (${(i.parsed[h?'x':'y']/AVG).toFixed(2)}x overall)`}}}});
 
-let lens='age',c1=new Chart('c1',{type:'bar',data:{labels:[],datasets:[{data:[],borderRadius:6}]},options:{...opts(false),onClick(e,el){if(el.length)say(el[0].index,el[0].datasetIndex)}},plugins:[avgLine,vals]});
+let lens='age',c1=new Chart('c1',{type:'bar',data:{labels:[],datasets:[{data:[],borderRadius:6}]},options:{...opts(false),onClick(e,el){if(el.length){say(el[0].index,el[0].datasetIndex);pickGender(el[0].index,el[0].datasetIndex)}}},plugins:[avgLine,vals]});
 function say(i,k=0){const d=D[lens],S=d.s?d.s[k]:null,v=S?S.v[i]:d.v[i],r=(v/AVG).toFixed(2),N=S?S.N:d.n,n=N?` Based on ${N[i].toLocaleString()} applicants.`:'';
  document.getElementById('co').innerHTML=`<b>${S?S.n+', ':''}${d.l[i]}</b>: ${v}% default rate, <b>${r}x</b> the overall rate (${v>AVG?'above':'at or below'} 8.09%).${n} <span style="color:#8b9ab5">(${d.x})</span>`}
 function draw(){const d=D[lens];document.getElementById('mt').textContent=d.t;c1.data.labels=d.l;c1.data.datasets=d.s?d.s.map(q=>({label:q.n,data:q.v,backgroundColor:q.c,borderRadius:6})):[{data:d.v,backgroundColor:d.v.map(col),borderRadius:6}];c1.options.plugins.legend.display=!!d.s;document.querySelector('.leg').style.display=d.s?'none':'block';c1.update();
- document.getElementById('co').textContent='Click a bar to compare it with the overall rate.'}
+ document.getElementById('co').textContent='Click a bar to compare it with the overall rate.';lowSkill('ALL')}
 const tb=document.getElementById('tabs');
 [['age','Age'],['ag','Age × Gender'],['gender','Gender'],['income','Income'],['risk','Credit-to-income']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;if(k===lens)b.className='on';b.onclick=()=>{lens=k;[...tb.children].forEach(x=>x.className='');b.className='on';draw()};tb.appendChild(b)});
-draw();
+function lowSkill(g){
+ const rows=g==='ALL'?[...OG.M,...OG.F]:OG[g];
+ const tot=rows.reduce((s,r)=>s+r[1],0);
+ const L=rows.filter(r=>r[0]==='Low-skill Laborers');
+ const n=L.reduce((s,r)=>s+r[1],0),d=L.reduce((s,r)=>s+r[2],0),rate=d/n*100,hot=rate>AVG;
+ const who=g==='M'?'male applicants':g==='F'?'female applicants':'all applicants';
+ const el=document.getElementById('ls');
+ el.style.borderLeftColor=hot?'#ef4444':'#5b7aa8';
+ el.innerHTML=`<div class="n" style="color:var(--gold);font-weight:700;font-size:13px">LOW-SKILL LABORERS · ${who.toUpperCase()}</div>
+ <b>${(n/tot*100).toFixed(2)}%</b> of ${who} are Low-skill Laborers (${n.toLocaleString()} people). They default at <b style="color:${hot?'#ef4444':'#e5e7eb'}">${rate.toFixed(2)}%</b> vs ${AVG}% overall (${(rate/AVG).toFixed(2)}x). ${hot?'Above the overall rate, so extra documents for this occupation are justified.':'At or below the overall rate.'}${d<100?` <span style="color:#8b9ab5">Small sample (${d} defaults), treat with caution.</span>`:''}`}
+function pickGender(i,k){if(lens==='ag')lowSkill(k===0?'M':'F');else if(lens==='gender')lowSkill(i===0?'M':'F')}
+ draw();
 
 let sort='desc',above=false,c2=new Chart('c2',{type:'bar',data:{labels:[],datasets:[{data:[],borderRadius:5}]},options:opts(true),plugins:[avgLine,vals]});
 function odraw(){let r=[...OCC];if(above)r=r.filter(x=>x[1]>AVG);r.sort(sort==='desc'?(a,b)=>b[1]-a[1]:(a,b)=>a[0].localeCompare(b[0]));
